@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AURA OS v4.0 - Çekirdek Sistem</title>
+    <style>
+        :root {
+            --primary: #00ffcc;
+            --premium: #ff0055;
+            --bg: #09090e;
+            --card: #131322;
+            --text: #ffffff;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: var(--bg);
+            color: var(--text);
+            font-family: 'Segoe UI', -apple-system, sans-serif;
+            overflow-x: hidden;
+        }
+
+        /* Üst Menü ve Profil */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 20px;
+            background: var(--card);
+            border-bottom: 1px solid #1f1f38;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .brand {
+            font-size: 22px;
+            font-weight: bold;
+            color: var(--primary);
+            text-shadow: 0 0 10px rgba(0, 255, 204, 0.3);
+        }
+
+        .profile-area {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .avatar {
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            background: #252545;
+            border: 2px solid #333;
+            transition: 0.3s;
+        }
+
+        /* Ana Panel Konteyner */
+        .app-container {
+            padding: 15px;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        /* Kontrol Kartları */
+        .panel-card {
+            background: var(--card);
+            border-radius: 16px;
+            padding: 18px;
+            margin-bottom: 15px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+        }
+
+        .card-title {
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #77779e;
+            margin-bottom: 12px;
+            font-weight: bold;
+        }
+
+        /* Girdiler ve Seçim Kutuları */
+        select, input[type="text"] {
+            width: 100%;
+            padding: 12px;
+            background: #0f0f1d;
+            border: 2px solid #252545;
+            border-radius: 10px;
+            color: white;
+            font-size: 15px;
+            outline: none;
+            box-sizing: border-box;
+            transition: 0.3s;
+        }
+
+        select:focus, input[type="text"]:focus {
+            border-color: var(--primary);
+        }
+
+        /* Kredi Durum Rozeti */
+        .badge {
+            display: inline-block;
+            margin-top: 10px;
+            padding: 6px 14px;
+            border-radius: 30px;
+            font-size: 13px;
+            font-weight: bold;
+            background: #16222f;
+            color: var(--primary);
+        }
+
+        /* Butonlar */
+        .action-btn {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+            margin-top: 5px;
+        }
+
+        .btn-google { background: #ffffff; color: #000; margin-bottom: 5px; }
+        .btn-generate { background: var(--primary); color: #09090e; }
+        .btn-generate:hover { background: #00ccaa; }
+        .btn-store { background: var(--premium); color: white; box-shadow: 0 4px 15px rgba(255, 0, 85, 0.3); }
+        .btn-store:hover { box-shadow: 0 6px 20px rgba(255, 0, 85, 0.5); }
+
+        /* Bildirim Çubuğu */
+        .console-log {
+            text-align: center;
+            font-size: 14px;
+            color: var(--primary);
+            min-height: 20px;
+            margin-top: 5px;
+        }
+
+        /* Pinterest Tarzı Akış (Masonry Grid) */
+        .aura-gallery {
+            columns: 2;
+            column-gap: 12px;
+            margin-top: 15px;
+        }
+
+        .gallery-item {
+            background: var(--card);
+            border-radius: 12px;
+            margin-bottom: 12px;
+            break-inside: avoid;
+            overflow: hidden;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+            border: 1px solid #1f1f38;
+        }
+
+        .gallery-item img {
+            width: 100%;
+            display: block;
+            height: auto;
+            background: #1a1a2e;
+        }
+
+        .gallery-item-info {
+            padding: 8px 12px;
+            font-size: 12px;
+            color: #aaa;
+            text-align: center;
+            font-weight: 500;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <div class="brand">AURA v4.0</div>
+        <div class="profile-area">
+            <span id="display-name" style="font-size: 14px; color: #aaa;">Misafir</span>
+            <div class="avatar" id="user-avatar"></div>
+        </div>
+    </div>
+
+    <div class="app-container">
+
+        <div class="panel-card" id="auth-card">
+            <div class="card-title">Sistem Girişi</div>
+            <button class="action-btn btn-google" onclick="simuleGoogleLogin()">Google Hesabı İle Bağlan</button>
+        </div>
+
+        <div class="panel-card">
+            <div class="card-title">Yapay Zeka Sürüm Ayarları</div>
+            <select id="engine-select" onchange="onModelSwitch()">
+                <option value="a2">A 2.0 (Ücretsiz Gemini 2.0 - Standart Kalite)</option>
+                <option value="a3">A 3.0 (Günlük Limitli - Gelişmiş Çıkarım)</option>
+                <option value="a4">A 4.0 (Pro Sürüm - Sınırsız Maksimum Kalite)</option>
+            </select>
+            <div id="credit-status" class="badge">Mod: Sınırsız Performans (A 2.0)</div>
+        </div>
+
+        <div class="panel-card" id="store-card">
+            <div class="card-title">Aura Premium Mağaza</div>
+            <button class="action-btn btn-store" onclick="simulePurchase()">Abonelik Satın Al (Sınırsız A 4.0)</button>
+        </div>
+
+        <div class="panel-card">
+            <div class="card-title">Görsel İstemi</div>
+            <input type="text" id="prompt-input" placeholder="Ne üretmek istersin? (örn: kedi, ronaldo, saatli bomba)">
+            <p style="font-size: 11px; color:#555; margin: 5px 0 12px 2px;" id="char-counter">Karakter: 0 (0 Puan)</p>
+            <button class="action-btn btn-generate" onclick="generateAuraImage()">Aura Motorunu Tetikle</button>
+            <div id="console-output" class="console-log"></div>
+        </div>
+
+        <div class="aura-gallery" id="gallery-stream"></div>
+
+    </div>
+
+    <script>
+        // Global Durum Yönetimi
+        let currentModel = 'a2';
+        let userKredisi = 100000; // A 3.0 için başlangıç sanal harf puanı
+        let isPremium = false;
+        let isLoggedIn = false;
+
+        // Karakter Sayacı Takibi (Yazdıkça Puanı Hesaplar)
+        document.getElementById('prompt-input').addEventListener('input', function(e) {
+            let len = e.target.value.length;
+            document.getElementById('char-counter').innerText = `Karakter: ${len} (${len} Puan)`;
+        });
+
+        // Google Giriş Sistemi
+        function simuleGoogleLogin() {
+            isLoggedIn = true;
+            document.getElementById('display-name').innerText = "Çipil Developer";
+            document.getElementById('display-name').style.color = "var(--primary)";
+            let avatar = document.getElementById('user-avatar');
+            avatar.style.background = "var(--primary)";
+            avatar.style.boxShadow = "0 0 10px var(--primary)";
+            document.getElementById('auth-card').style.display = "none";
+            printLog("Google profil verileri başarıyla senkronize edildi.");
+        }
+
+        // Model Değiştirme Filtresi
+        function onModelSwitch() {
+            currentModel = document.getElementById('engine-select').value;
+            updateCreditDisplay();
+        }
+
+        function updateCreditDisplay() {
+            let label = document.getElementById('credit-status');
+            if (currentModel === 'a2') {
+                label.innerText = "Mod: Sınırsız Ücretsiz (A 2.0)";
+                label.style.background = "#16222f";
+                label.style.color = "var(--primary)";
+            } else if (currentModel === 'a3') {
+                label.innerText = `Kredi Havuzu: ${userKredisi} Harf Puanı Kaldı`;
+                label.style.background = "#2b2114";
+                label.style.color = "#ffaa00";
+            } else if (currentModel === 'a4') {
+                if (isPremium) {
+                    label.innerText = "Mod: Sınırsız PRO (A 4.0 Ultra)";
+                    label.style.background = "#2d121f";
+                    label.style.color = "var(--premium)";
+                } else {
+                    label.innerText = "KİLİTLİ! Mağazadan aktif edin.";
+                    label.style.background = "#2a1515";
+                    label.style.color = "#ff3333";
+                }
+            }
+        }
+
+        // Satın Alma Sistemi
+        function simulePurchase() {
+            isPremium = true;
+            printLog("✓ Ödeme Onaylandı! Abonelik Hesabınıza Tanımlandı.");
+            document.getElementById('store-card').style.opacity = "0.5";
+            document.getElementById('store-card').getElementsByTagName('button')[0].innerText = "Abonelik Aktif";
+            document.getElementById('engine-select').value = 'a4';
+            currentModel = 'a4';
+            updateCreditDisplay();
+        }
+
+        // Konsol Güncelleyici
+        function printLog(text) {
+            document.getElementById('console-output').innerText = text;
+        }
+
+        // Görsel Üretim ve Pinterest Akışı (Aura Motoru)
+        function generateAuraImage() {
+            let promptField = document.getElementById('prompt-input');
+            let promptText = promptField.value.trim();
+
+            if (!promptText) {
+                printLog("Lütfen bir istem (prompt) yazın!");
+                return;
+            }
+
+            // Model Kilitli Kontrolü
+            if (currentModel === 'a4' && !isPremium) {
+                printLog("Hata: A 4.0 kullanmak için abonelik almalısınız!");
+                return;
+            }
+
+            // A 3.0 Kredi Düşme Hesabı
+            if (currentModel === 'a3') {
+                let cost = promptText.length;
+                if (userKredisi < cost) {
+                    printLog("Yetersiz karakter kredisi!");
+                    return;
+                }
+                userKredisi -= cost;
+                updateCreditDisplay();
+            }
+
+            printLog("Aura Motoru işleniyor...");
+
+            // Model Davranış Mantıkları
+            let outputPrompt = promptText;
+            if (currentModel === 'a2') {
+                printLog("A 2.0: Basit veri işleniyor...");
+                // Girdi kafa karıştırıcıysa (şişko/zayıf) zayıf performans simülasyonu
+                if (promptText.includes("şişko") && promptText.includes("zayıf")) {
+                    outputPrompt = "karmasik-hata-input";
+                }
+            } else if (currentModel === 'a3') {
+                printLog("A 3.0: Mantıksal dengeler kuruluyor...");
+                if (promptText.includes("şişko") && promptText.includes("zayıf")) {
+                    outputPrompt = "normal-kilolu-oranti";
+                }
+            } else if (currentModel === 'a4') {
+                printLog("A 4.0: Google Imagen Ultra devrede! Maksimum Kalite.");
+            }
+
+            // Pinterest Yapısına Kartı Ekleme
+            let gallery = document.getElementById('gallery-stream');
+            
+            let item = document.createElement('div');
+            item.className = 'gallery-item';
+
+            let img = document.createElement('img');
+            let randWidth = 300 + Math.floor(Math.random() * 5);
+            let randHeight = 200 + Math.floor(Math.random() * 200); // Masonry etkisi için farklı boylar
+            
+            // Asla boş dönmeyen global CDN yönlendirmesi
+            img.src = `https://source.unsplash.com/featured/${randWidth}x${randHeight}/?${outputPrompt},sig=${Math.random()}`;
+
+            let info = document.createElement('div');
+            info.className = 'gallery-item-info';
+            info.innerText = `${promptText.substring(0, 15)} (${currentModel.toUpperCase()})`;
+
+            item.appendChild(img);
+            item.appendChild(info);
+            
+            // Yeni üretileni en üste ekle (Pinterest akışı)
+            gallery.insertBefore(item, gallery.firstChild);
+
+            // Başarılı durumu temizle
+            setTimeout(() => {
+                printLog("Görsel başarıyla Aura akışına eklendi.");
+            }, 1000);
+        }
+    </script>
+</body>
+</html>
